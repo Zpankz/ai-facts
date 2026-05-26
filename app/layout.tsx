@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans";
 
 import { DeepgramContextProvider } from "./context/DeepgramContextProvider";
 import { MicrophoneContextProvider } from "./context/MicrophoneContextProvider";
+import LiveKitRoomProvider from "./context/LiveKitRoomProvider";
 
 import "./globals.css";
 
@@ -14,17 +15,14 @@ export const viewport: Viewport = {
   themeColor: "#000000",
   initialScale: 1,
   width: "device-width",
-  // maximumScale: 1, hitting accessability
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ai-facts.vercel.app"),
   title: "AI Facts",
-  description: `Realtime fact checking with Deepgram, Perplexity, OpenAI, and the AI SDK`,
-  robots: {
-    index: false,
-    follow: false,
-  },
+  description:
+    "Realtime voice fact-checker grounded by a knowledge graph (gpt-realtime-2 + Deepgram + LiveKit Agents)",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
@@ -40,9 +38,11 @@ export default function RootLayout({
           GeistSans.className,
         )}`}
       >
-        <MicrophoneContextProvider>
-          <DeepgramContextProvider>{children}</DeepgramContextProvider>
-        </MicrophoneContextProvider>
+        <LiveKitRoomProvider>
+          <MicrophoneContextProvider>
+            <DeepgramContextProvider>{children}</DeepgramContextProvider>
+          </MicrophoneContextProvider>
+        </LiveKitRoomProvider>
         <Toaster />
       </body>
     </html>
