@@ -2,6 +2,38 @@
 
 **Note:** LLMs can sometimes provide incorrect or outdated information. Always verify critical information through trusted sources.
 
+## Realtime mode (default)
+
+Set `NEXT_PUBLIC_FACTCHECK_MODE=realtime` (it's the default) and the app
+becomes a knowledge-graph-grounded voice fact-checker built on
+**LiveKit Agents + gpt-realtime-2**:
+
+- Browser publishes mic + (optional) camera to a LiveKit room.
+- A Python agent worker in [`agent/`](./agent/) connects gpt-realtime-2
+  with the user's **OpenAI OAuth ("Sign in with ChatGPT")** access token
+  and owns audio I/O.
+- **Deepgram Nova-3** runs in parallel as a side STT; the worker
+  publishes each transcript fragment back to the browser as a LiveKit
+  data packet so the captions strip stays in sync.
+- Every utterance triggers the `lookup_fact` tool, which queries
+  `/api/kg/lookup` against the **vendored knowledge graph** in
+  [`data/knowledge-graph.json`](./data/knowledge-graph.json) (generated
+  by the `@understand-anything/cli` package from the
+  `ketamine-nightmares` repo).
+- Holding something up to the camera (slide, ECG, page) triggers the
+  `look_at_camera` tool — the realtime model fact-checks the image too.
+- **MCP servers** declared in `MCP_SERVERS` are bridged into the agent's
+  tool list so additional knowledge sources (web search, custom RAG)
+  coexist with the local graph tools.
+
+Set `NEXT_PUBLIC_FACTCHECK_MODE=text` to fall back to the original
+Deepgram + GPT-4o-mini + Perplexity text flow described below.
+
+See [`agent/README.md`](./agent/README.md) for deploying the worker.
+
+---
+
+
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fai-facts&env=DEEPGRAM_API_KEY&envDescription=Learn%20more%20about%20how%20to%20get%20the%20API%20Keys%20for%20the%20application&envLink=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fai-facts%2Fblob%2Fmain%2F.env.example&demo-title=AI%20Facts&demo-description=Real-time%20fact%20checking%20using%20audio%20transcription%20and%20AI&demo-url=https%3A%2F%2Fai-facts.vercel.app)
 
 This project is a Next.js application that performs real-time fact checking on spoken statements. It uses Deepgram for audio transcription and leverages OpenAI and Perplexity (via the Vercel AI Gateway) to verify the accuracy of claims.
